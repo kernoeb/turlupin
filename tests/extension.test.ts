@@ -80,6 +80,30 @@ match = ["127.0.0.1:*/home/*"]
     (globalThis as unknown as { navLog: string[] }).navLog = log;
     const t0 = Date.now();
     const at = () => `${Date.now() - t0}ms`;
+    // Every native message and warning, with its timing.
+    const send = chrome.runtime.sendNativeMessage.bind(chrome.runtime) as unknown as (
+      host: string,
+      msg: object,
+      done: (reply: unknown) => void,
+    ) => void;
+    (chrome.runtime as unknown as { sendNativeMessage: unknown }).sendNativeMessage = (
+      host: string,
+      msg: object,
+      done: (reply: unknown) => void,
+    ) => {
+      const start = Date.now();
+      log.push(`${at()} ask ${JSON.stringify(msg)}`);
+      send(host, msg, (reply: unknown) => {
+        const error = chrome.runtime.lastError?.message;
+        log.push(`${at()} reply after ${Date.now() - start}ms ${error ?? JSON.stringify(reply)}`);
+        done(reply);
+      });
+    };
+    const warn = console.warn.bind(console);
+    console.warn = (...args: unknown[]) => {
+      log.push(`${at()} warn ${args.map(String).join(" ")}`);
+      warn(...args);
+    };
     chrome.webNavigation.onCreatedNavigationTarget.addListener((d) =>
       log.push(`${at()} created tab=${d.tabId} from=${d.sourceTabId} ${d.url}`),
     );
@@ -115,7 +139,7 @@ async function navigationLog(): Promise<string> {
         .catch(() => []),
     ),
   );
-  return logs.flat().slice(-25).join("\n");
+  return logs.flat().slice(-40).join("\n");
 }
 
 async function eventually(check: () => boolean | Promise<boolean>, what: string) {
