@@ -9,7 +9,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/licence-MIT-blue" alt="Licence: MIT">
   <img src="https://img.shields.io/badge/platform-macOS-lightgrey" alt="Platform: macOS">
-  <img src="https://img.shields.io/badge/Rust-2024-orange?logo=rust" alt="Rust 2024 edition">
+  <img src="https://img.shields.io/badge/Rust-1.100%2B-orange?logo=rust" alt="Rust 1.100 or later">
 </p>
 
 Turlupin becomes your default browser and sends each link to a browser profile, based on rules in a small text file. Work links open in your work profile, everything else in your personal one. It does what [Finicky](https://github.com/johnste/finicky) does for profiles, with no window, no menu bar icon and no JavaScript config.
@@ -67,7 +67,7 @@ The app is not notarised. A copy downloaded in a browser is blocked by macOS on 
 
 ### Build from source
 
-You need Rust 1.88 or later and [Bun](https://bun.com), which builds the extension.
+You need Rust 1.100 or later and [Bun](https://bun.com), which builds the extension.
 
 ```sh
 ./bundle.sh && ./install.sh --app dist/Turlupin.app
