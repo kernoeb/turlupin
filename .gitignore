@@ -1,0 +1,5 @@
+target
+dist
+node_modules
+extension/background.js
+extension/options.js

@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Turlupin",
+  "version": "0.1.0",
+  "description": "Moves a link clicked in this profile to the profile your Turlupin rules choose.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1w+cQCSKFpxfnqM2jnhCY5Il2n4U6OfVNPpIGyLCr7s8M2hLc65DN3EeZTWlGuwc0abpZ9YAmCQzwdaHrMnUxjUbSi4xnv5FjPpu1nxaUiMcg7SLquX77B+s6/VLwbZkUMzV5o1lG7RrbQhJoDT2f5W7Jig4c/FnVpFcUmeTXgho/UrOEP/5vkifSMX6TqVCTFcCiLjNNZCv91hMUa+VJRz4OmQJ6/XS0lKZ6o7NGGhXyw8UvfhOvGhGrWZtgR92IeIpYt5Hm2v5qC+XeQYPhwKBP+PajtXbn1awAvEjdFW15Bpep3+o+Kqs0NpIxQ6PnWL70a/VLQtTAtJruPgBFwIDAQAB",
+  "permissions": ["nativeMessaging", "webNavigation", "storage"],
+  "background": { "service_worker": "background.js" },
+  "options_ui": { "page": "options.html", "open_in_tab": false },
+  "action": { "default_title": "Turlupin", "default_popup": "options.html" },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  }
+}
