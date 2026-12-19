@@ -44,15 +44,17 @@ async function flash(browser?: string, profile?: string | null) {
 
 const warn = (e: unknown) => console.warn("Turlupin:", e instanceof Error ? e.message : e);
 
-// A link opened in a new tab is moved before the page loads.
-const newTabs = new Set<number>();
+// A link opened in a new tab is moved before the page loads. The tab's first commit
+// reports the same click: it skips a tab claimed here. Chrome may only know the
+// address later, as about:blank: then nothing is claimed and the commit handles it.
+const claimed = new Set<number>();
 async function onNewTab(url: string, tabId: number) {
-  newTabs.add(tabId);
-  // Its first navigation may have started already: only this function moves it.
-  pending.delete(tabId);
+  if (!/^https?:/.test(url)) return;
+  claimed.add(tabId);
   try {
-    if (!(await shouldMove(url))) return;
-    if (await send(url)) await chrome.tabs.remove(tabId);
+    if (await shouldMove(url)) {
+      if (await send(url)) await chrome.tabs.remove(tabId);
+    }
   } catch (e) {
     warn(e);
   }
@@ -65,14 +67,14 @@ chrome.webNavigation.onCreatedNavigationTarget.addListener(
 // the navigation is known to come from a link, not from typing or a bookmark.
 const pending = new Map<number, { url: string; move: Promise<boolean> }>();
 chrome.webNavigation.onBeforeNavigate.addListener(({ frameId, tabId, url }) => {
-  if (frameId !== 0 || newTabs.has(tabId)) return;
+  if (frameId !== 0) return;
   pending.set(tabId, { url, move: shouldMove(url).catch(() => false) });
 });
 
 async function onCommitted(tabId: number, transitionType: string, qualifiers: string[]) {
-  newTabs.delete(tabId);
   const job = pending.get(tabId);
   pending.delete(tabId);
+  if (claimed.delete(tabId)) return;
   // Back and Forward keep the "link" type of the first visit. A page that redirects
   // by itself would redirect again after going back, and loop.
   const notAClick = qualifiers.includes("forward_back") || qualifiers.includes("client_redirect");

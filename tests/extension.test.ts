@@ -72,6 +72,8 @@ match = ["127.0.0.1:*/home/*"]
     env: { ...process.env, HOME: home, TURLUPIN_OPEN_LOG: openLog },
   });
   const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"));
+  // The extension's own warnings, shown when a test times out.
+  worker.on("console", (m) => workerLog.push(`${name}: ${m.text()}`));
   return { context, worker };
 }
 
@@ -82,12 +84,16 @@ const storedBrowser = (w: Worker) =>
   w.evaluate(async () => (await chrome.storage.local.get("browser")).browser);
 const setupTab = (c: BrowserContext) => c.pages().find((p) => p.url().endsWith("/options.html"));
 
+const workerLog: string[] = [];
+
 async function eventually(check: () => boolean | Promise<boolean>, what: string) {
   for (let i = 0; i < 50; i++) {
     if (await check()) return;
     await Bun.sleep(100);
   }
-  throw new Error(`timed out waiting: ${what}`);
+  throw new Error(
+    `timed out waiting: ${what}\nExtension log:\n${workerLog.join("\n") || "(empty)"}`,
+  );
 }
 
 const count = (path: string) => opened().split(`${base}${path}\n`).length - 1;
@@ -187,6 +193,8 @@ test("a link opened in a new tab moves, and the tab closes", async () => {
   await waitForOpen("/work/new");
   if (!popup.isClosed()) await popup.waitForEvent("close", { timeout: 5_000 });
   expect(popup.isClosed()).toBe(true);
+  await Bun.sleep(500);
+  expect(count("/work/new")).toBe(1);
 }, 20_000);
 
 test("a link that only matches default stays", async () => {
@@ -237,6 +245,8 @@ test("in a second browser, a work link goes to the main browser's work profile",
     const before = opened();
     await tab.click("#work");
     await eventually(() => opened().length > before.length, "work link sent");
+    // The extension sends the tab back: let that finish before the next page.
+    await tab.waitForURL(`${base}/start`);
     expect(opened().slice(before.length)).toContain(
       `-a Brave Browser -n --args --profile-directory=Profile 2 ${base}/work/same`,
     );
