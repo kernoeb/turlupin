@@ -22,7 +22,7 @@ A *turlupin* is an old French word for a joker. This one hides a URL in its name
 - **One text file.** Rules in TOML, read again on every link, so changes apply at once.
 - **Profiles by name.** Write "Work", and Turlupin finds the folder behind it.
 - **Links clicked in the browser too.** An optional extension moves a link clicked in the wrong profile or browser.
-- **Small.** 924 KB on disk and about 10 MB of memory. No network code.
+- **Small.** 1.5 MB on disk and about 10 MB of memory. No network code.
 
 ## Install
 
@@ -145,7 +145,7 @@ Turlupin has no network code and writes only its error log. It reads:
 | Links clicked inside the browser | right click, then "Open with Finicky" | moved by the extension |
 | Window and menu bar icon | yes, can be hidden | none |
 | Permissions | Automation | none |
-| App size | 56 MB | 924 KB |
+| App size | 56 MB | 1.5 MB |
 | Memory | 145 MB | about 10 MB |
 
 Memory is the footprint after a few days of use, measured on one Mac.
