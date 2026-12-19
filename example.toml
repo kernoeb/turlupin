@@ -1,27 +1,25 @@
 # Turlupin config: ~/.config/turlupin.toml
-# It is read again on every link, so changes apply at once.
-# An unknown key is an error, logged in ~/Library/Logs/turlupin.log.
+# Every line starting with # is a comment. As shipped, Turlupin opens every link in
+# your browser, as before. Remove the # in front of a line to use it.
+# The file is read again on every link, so changes apply at once.
 
-# The browser, as named in /Applications (without ".app").
-browser = "Brave Browser"
+# The browser, as named in /Applications without ".app". Without this line,
+# Turlupin uses the first installed of: Google Chrome, Brave Browser, Microsoft Edge,
+# Vivaldi, Opera, Chromium, and Safari.
+# browser = "Google Chrome"
 
-# The profile for every link that no rule matches.
-# List your profiles with: turlupin --profiles
-default = "Personal"
+# The profile for links that no rule matches. List your profiles with:
+#   /Applications/Turlupin.app/Contents/MacOS/turlupin --profiles
+# default = "Personal"
 
-# Rules are tried from top to bottom. The first match wins.
-# `*` matches any text. Before the first "/" it matches the host only.
-# A pattern without "https://" matches with or without it.
-[[rule]]
-profile = "Work"
-background = true  # open without bringing the browser to the front
-match = [
-  "*.atlassian.net/*",
-  "*.sharepoint.com/*",
-  "teams.microsoft.com/*",
-]
+# Rules are tried from top to bottom. The first match wins. `*` matches any text,
+# and before the first "/" it matches the host only.
+# [[rule]]
+# profile = "Work"
+# background = true   # open without bringing the browser to the front
+# match = ["*.atlassian.net/*", "*.sharepoint.com/*"]
 
-# Other keys: browser = "Safari", and in Chromium browsers private = true, new_window = true
-[[rule]]
-profile = "Personal"
-match = ["github.com/*", "*.github.com/*"]
+# Other keys: browser = "Safari", private = true, new_window = true.
+# [[rule]]
+# browser = "Safari"
+# match = ["apple.com/*"]

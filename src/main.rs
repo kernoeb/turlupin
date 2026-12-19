@@ -12,8 +12,6 @@ use objc2_app_kit::{NSApplication, NSApplicationDelegate};
 use objc2_foundation::{NSArray, NSObject, NSObjectProtocol, NSURL};
 use serde::Deserialize;
 
-const DEFAULT_BROWSER: &str = "Brave Browser";
-
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Config {
@@ -49,8 +47,32 @@ struct Target<'a> {
     new_window: bool,
 }
 
+/// Tried in this order when the config names no browser. Safari is on every Mac.
+const PREFERRED: &[&str] = &[
+    "Google Chrome",
+    "Brave Browser",
+    "Microsoft Edge",
+    "Vivaldi",
+    "Opera",
+    "Chromium",
+];
+
+fn choose_browser(installed: impl Fn(&str) -> bool) -> String {
+    PREFERRED
+        .iter()
+        .find(|name| installed(name))
+        .map_or("Safari", |name| name)
+        .to_string()
+}
+
+/// The first preferred browser installed, in /Applications or ~/Applications.
 fn default_browser() -> String {
-    DEFAULT_BROWSER.into()
+    choose_browser(|name| {
+        let app = format!("{name}.app");
+        [PathBuf::from("/Applications"), home().join("Applications")]
+            .iter()
+            .any(|dir| dir.join(&app).exists())
+    })
 }
 
 fn home() -> PathBuf {
@@ -476,7 +498,7 @@ fn is_file(url: &str) -> bool {
 
 fn open(url: &str) {
     if is_file(url) {
-        let browser = load_config().map_or_else(|_| DEFAULT_BROWSER.to_string(), |c| c.browser);
+        let browser = load_config().map_or_else(|_| default_browser(), |c| c.browser);
         run_open(&["-a".into(), browser, url.into()]);
         return;
     }
@@ -491,8 +513,9 @@ fn open(url: &str) {
             open_with(&cfg, url);
         }
         Err(e) => {
-            log(&format!("config error, opening in {DEFAULT_BROWSER}: {e}"));
-            run_open(&["-a".into(), DEFAULT_BROWSER.into(), url.into()]);
+            let browser = default_browser();
+            log(&format!("config error, opening in {browser}: {e}"));
+            run_open(&["-a".into(), browser, url.into()]);
         }
     }
 }
@@ -772,6 +795,7 @@ mod tests {
     fn first_rule_wins() {
         let cfg = config(
             r#"
+            browser = "Brave Browser"
             default = "Personal"
             [[rule]]
             profile = "Work"
@@ -795,6 +819,7 @@ mod tests {
     fn rule_browser_and_profile() {
         let cfg = config(
             r#"
+            browser = "Brave Browser"
             default = "Personal"
             [[rule]]
             browser = "Safari"
@@ -906,7 +931,18 @@ mod tests {
     fn empty_config_uses_defaults() {
         let cfg = config("");
         let t = pick(&cfg, "https://example.com/");
-        assert_eq!((t.browser, t.profile), ("Brave Browser", None));
+        assert_eq!((t.browser, t.profile), (default_browser().as_str(), None));
+    }
+
+    #[test]
+    fn default_browser_is_the_first_installed() {
+        assert_eq!(choose_browser(|_| true), "Google Chrome");
+        assert_eq!(
+            choose_browser(|b| b == "Brave Browser" || b == "Vivaldi"),
+            "Brave Browser"
+        );
+        assert_eq!(choose_browser(|b| b == "Chromium"), "Chromium");
+        assert_eq!(choose_browser(|_| false), "Safari");
     }
 
     #[test]
@@ -1147,6 +1183,7 @@ mod tests {
     fn extension_config() -> Config {
         config(
             r#"
+            browser = "Brave Browser"
             default = "Personal"
             [[rule]]
             profile = "Work"

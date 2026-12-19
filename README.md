@@ -71,7 +71,7 @@ Download `Turlupin-macos-arm64.zip` for Apple silicon, or `Turlupin-macos-x86_64
 Edit `~/.config/turlupin.toml`:
 
 ```toml
-browser = "Brave Browser"   # as named in /Applications, without ".app"
+browser = "Google Chrome"   # as named in /Applications, without ".app"
 default = "Personal"        # profile for links that no rule matches
 
 [[rule]]
@@ -101,7 +101,9 @@ A rule can also set:
 | `background` | open without bringing the browser to the front |
 | `private`, `new_window` | open in a private or a new window (Chromium browsers only) |
 
-An unknown key is an error, logged in `~/Library/Logs/turlupin.log`. Until you fix it, links open in Brave Browser. Local files, such as an `.html` file opened from Finder, open in your main browser as they are.
+Without a `browser` line, Turlupin uses the first installed of Google Chrome, Brave, Edge, Vivaldi, Opera and Chromium, or Safari. The installer's config is all comments, so links open as before until you write rules.
+
+An unknown key is an error, logged in `~/Library/Logs/turlupin.log`. Until you fix it, links open in that same browser, with no profile. Local files, such as an `.html` file opened from Finder, open in your main browser as they are.
 
 Two commands help, from `/Applications/Turlupin.app/Contents/MacOS/`:
 
