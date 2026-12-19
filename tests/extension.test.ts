@@ -1,6 +1,6 @@
 // Loads the extension in Playwright's Chromium, with the real turlupin binary as its
 // native host. TURLUPIN_OPEN_LOG makes the binary write what it would open.
-import { afterAll, beforeAll, expect, test } from "bun:test";
+import { afterAll, afterEach, beforeAll, beforeEach, expect, test } from "bun:test";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -177,8 +177,16 @@ let page: Page;
 beforeAll(async () => {
   if (!existsSync(binary)) throw new Error("Run `cargo build` first.");
   main = await launch("home");
-  page = await main.context.newPage();
 }, 60_000);
+
+// A fresh tab for each test: a tab the extension is still sending back must not
+// interrupt the next test.
+beforeEach(async () => {
+  page = await main.context.newPage();
+});
+afterEach(async () => {
+  await page.close();
+});
 
 afterAll(async () => {
   await main?.context.close();
@@ -229,6 +237,7 @@ test("clicking the same link again moves it again", async () => {
   await page.waitForURL(`${base}/start`);
   await page.click("#work");
   await eventually(() => count("/work/same") === before + 2, "second click sent");
+  await page.waitForURL(`${base}/start`);
 }, 20_000);
 
 test("Forward to a moved link does not move it again", async () => {
