@@ -157,7 +157,7 @@ You need Rust 1.100 or later and [Bun](https://bun.com).
 ```sh
 ./bundle.sh && ./install.sh --app dist/Turlupin.app   # build and install (--universal for Intel too)
 cargo test && cargo deny check                         # Rust tests, dependency checks
-bun install && bunx playwright install chromium        # once
+bun install && bunx playwright install chromium --no-shell   # once
 bun check --no-script && bun lint extension/src tests && bun fmt --check extension/src tests
 bun run test:extension                                 # the extension in a real Chromium
 ```
