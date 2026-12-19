@@ -22,7 +22,7 @@ A *turlupin* is an old French word for a joker. This one hides a URL in its name
 - **One text file.** Rules in TOML, read again on every link, so changes apply at once.
 - **Profiles by name.** Write "Work", and Turlupin finds the folder behind it.
 - **Links clicked in the browser too.** An optional extension moves a link clicked in the wrong profile or browser.
-- **Small.** 1.5 MB on disk and about 10 MB of memory. No network code.
+- **Small.** Under 1 MB on disk and about 10 MB of memory. No network code.
 
 ## Install
 
@@ -58,7 +58,7 @@ Install Turlupin on my Mac and set it up with me: https://github.com/kernoeb/tur
 <details>
 <summary>Install by hand</summary>
 
-Download `Turlupin-macos.zip` from [Releases](https://github.com/kernoeb/turlupin/releases) and unzip it into `/Applications`. The app is not notarised, so macOS blocks a copy downloaded in a browser. Remove that block once, with Apple's `xattr` (a Homebrew `xattr` does not know `-r`):
+Download `Turlupin-macos-arm64.zip` for Apple silicon, or `Turlupin-macos-x86_64.zip` for Intel, from [Releases](https://github.com/kernoeb/turlupin/releases), and unzip it into `/Applications`. The app is not notarised, so macOS blocks a copy downloaded in a browser. Remove that block once, with Apple's `xattr` (a Homebrew `xattr` does not know `-r`):
 
 ```sh
 /usr/bin/xattr -dr com.apple.quarantine /Applications/Turlupin.app
@@ -145,7 +145,7 @@ Turlupin has no network code and writes only its error log. It reads:
 | Links clicked inside the browser | right click, then "Open with Finicky" | moved by the extension |
 | Window and menu bar icon | yes, can be hidden | none |
 | Permissions | Automation | none |
-| App size | 56 MB | 1.5 MB |
+| App size | 56 MB | under 1 MB |
 | Memory | 145 MB | about 10 MB |
 
 Memory is the footprint after a few days of use, measured on one Mac.
@@ -155,7 +155,7 @@ Memory is the footprint after a few days of use, measured on one Mac.
 You need Rust 1.100 or later and [Bun](https://bun.com).
 
 ```sh
-./bundle.sh && ./install.sh --app dist/Turlupin.app   # build and install (--universal for Intel too)
+./bundle.sh && ./install.sh --app dist/Turlupin.app   # build and install (--arch x86_64 for Intel)
 cargo test && cargo deny check                         # Rust tests, dependency checks
 bun install && bunx playwright install chromium --no-shell   # once
 bun check --no-script && bun lint extension/src tests && bun fmt --check extension/src tests

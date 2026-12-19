@@ -1,15 +1,21 @@
 #!/bin/sh
-# Build dist/Turlupin.app. With --universal, the app runs on Apple silicon and Intel.
+# Build dist/Turlupin.app for this Mac, or with --arch arm64 or --arch x86_64 for
+# Apple silicon or Intel.
 # VERSION sets the app's version (default 0.1.0). Needs Rust and Bun.
 set -e
 cd "$(dirname "$0")"
 app=dist/Turlupin.app
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-if [ "$1" = --universal ]; then
-  cargo build --release --target aarch64-apple-darwin --target x86_64-apple-darwin
-  lipo -create -output "$app/Contents/MacOS/turlupin" \
-    target/aarch64-apple-darwin/release/turlupin target/x86_64-apple-darwin/release/turlupin
+case "${1:-} ${2:-}" in
+  "--arch arm64") target=aarch64-apple-darwin ;;
+  "--arch x86_64") target=x86_64-apple-darwin ;;
+  " ") target="" ;;
+  *) echo "usage: bundle.sh [--arch arm64|x86_64]" >&2; exit 1 ;;
+esac
+if [ -n "$target" ]; then
+  cargo build --release --target "$target"
+  cp "target/$target/release/turlupin" "$app/Contents/MacOS/"
 else
   cargo build --release
   cp target/release/turlupin "$app/Contents/MacOS/"

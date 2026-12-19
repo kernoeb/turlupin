@@ -10,7 +10,12 @@ export PATH
 
 REPO="kernoeb/turlupin"
 APP_NAME="Turlupin.app"
-APP_ZIP="Turlupin-macos.zip"
+# Apple silicon or Intel. uname -m says x86_64 in a terminal that runs under Rosetta.
+if [ "$(sysctl -n hw.optional.arm64 2> /dev/null)" = 1 ]; then
+    APP_ZIP="Turlupin-macos-arm64.zip"
+else
+    APP_ZIP="Turlupin-macos-x86_64.zip"
+fi
 BUNDLE_ID="io.github.kernoeb.turlupin"
 EXTENSION_ID="bkmddcldgfomfnmlcokhaldehgkohcfi"
 CONFIG="$HOME/.config/turlupin.toml"
@@ -44,6 +49,8 @@ else
         curl -fsSL --proto '=https' --tlsv1.2 -o "$tmp/$1" "$base/$1" || die "could not download $base/$1"
     }
     fetch SHA256SUMS
+    # Releases before 0.1.1 have one zip for both types of Mac.
+    grep -q "  $APP_ZIP\$" "$tmp/SHA256SUMS" || APP_ZIP="Turlupin-macos.zip"
     for f in "$APP_ZIP" example.toml; do
         fetch "$f"
         grep "  $f\$" "$tmp/SHA256SUMS" >> "$tmp/wanted" || die "$f is missing from SHA256SUMS"
