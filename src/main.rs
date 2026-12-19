@@ -434,7 +434,8 @@ fn resolve(t: &Target) -> Option<String> {
 // `open` exits with an error, and opens nothing, when the browser name is wrong.
 fn run_open(args: &[String]) -> bool {
     // The browser test sets this, to see what would open without opening it.
-    if let Some(file) = std::env::var_os("TURLUPIN_OPEN_LOG") {
+    // Release builds ignore it, so nothing can make links silently not open.
+    if let Some(file) = std::env::var_os("TURLUPIN_OPEN_LOG").filter(|_| cfg!(debug_assertions)) {
         return fs::OpenOptions::new()
             .create(true)
             .append(true)
@@ -467,6 +468,12 @@ fn open_with(cfg: &Config, url: &str) -> bool {
 }
 
 fn open(url: &str) {
+    // macOS only sends http and https links to a default browser, but any app can
+    // send other kinds, such as file://, with `open -a Turlupin`.
+    if !is_web(url) {
+        log(&format!("not a web link, ignored: {url}"));
+        return;
+    }
     match load_config() {
         Ok(cfg) => {
             open_with(&cfg, url);

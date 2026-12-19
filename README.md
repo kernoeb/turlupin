@@ -79,6 +79,7 @@ You need Rust 1.88 or later and [Bun](https://bun.com), which builds the extensi
 
 ```sh
 cargo test                                # rules, matching, native messaging
+cargo deny check                          # known vulnerabilities, licences, crate sources
 bun install                               # the extension's types and Playwright
 bun check --no-script && bun lint extension/src tests && bun fmt --check extension/src tests
 bunx playwright install chromium          # once

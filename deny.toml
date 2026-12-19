@@ -1,0 +1,16 @@
+# `cargo deny check`: known vulnerabilities, licences and where crates come from.
+[advisories]
+# Unmaintained crates are reported but do not fail the build.
+unmaintained = "workspace"
+
+[licenses]
+allow = ["MIT", "Apache-2.0", "BSD-3-Clause", "Unicode-3.0", "Zlib"]
+unused-allowed-license = "allow"
+confidence-threshold = 0.9
+
+[bans]
+multiple-versions = "allow"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
