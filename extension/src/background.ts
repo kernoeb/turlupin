@@ -45,8 +45,7 @@ async function flash(browser?: string, profile?: string | null) {
 const warn = (e: unknown) => console.warn("Turlupin:", e instanceof Error ? e.message : e);
 
 // A link opened in a new tab is moved before the page loads. The tab's first commit
-// reports the same click: it skips a tab claimed here. Chrome may only know the
-// address later, as about:blank: then nothing is claimed and the commit handles it.
+// reports the same click, so it skips a tab claimed here: the link is sent once.
 const claimed = new Set<number>();
 async function onNewTab(url: string, tabId: number) {
   if (!/^https?:/.test(url)) return;
