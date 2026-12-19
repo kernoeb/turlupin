@@ -74,6 +74,26 @@ match = ["127.0.0.1:*/home/*"]
   const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"));
   // The extension's own warnings, shown when a test times out.
   worker.on("console", (m) => workerLog.push(`${name}: ${m.text()}`));
+  // Chrome's navigation events, in order, also shown when a test times out.
+  await worker.evaluate(() => {
+    const log: string[] = [];
+    (globalThis as unknown as { navLog: string[] }).navLog = log;
+    const t0 = Date.now();
+    const at = () => `${Date.now() - t0}ms`;
+    chrome.webNavigation.onCreatedNavigationTarget.addListener((d) =>
+      log.push(`${at()} created tab=${d.tabId} from=${d.sourceTabId} ${d.url}`),
+    );
+    chrome.webNavigation.onBeforeNavigate.addListener((d) => {
+      if (d.frameId === 0) log.push(`${at()} before tab=${d.tabId} ${d.url}`);
+    });
+    chrome.webNavigation.onCommitted.addListener((d) => {
+      if (d.frameId === 0)
+        log.push(
+          `${at()} committed tab=${d.tabId} ${d.transitionType} [${d.transitionQualifiers.join(",")}] ${d.url}`,
+        );
+    });
+  });
+  workers.push(worker);
   return { context, worker };
 }
 
@@ -85,14 +105,27 @@ const storedBrowser = (w: Worker) =>
 const setupTab = (c: BrowserContext) => c.pages().find((p) => p.url().endsWith("/options.html"));
 
 const workerLog: string[] = [];
+const workers: Worker[] = [];
+
+async function navigationLog(): Promise<string> {
+  const logs = await Promise.all(
+    workers.map((w) =>
+      w
+        .evaluate(() => (globalThis as unknown as { navLog?: string[] }).navLog ?? [])
+        .catch(() => []),
+    ),
+  );
+  return logs.flat().slice(-25).join("\n");
+}
 
 async function eventually(check: () => boolean | Promise<boolean>, what: string) {
   for (let i = 0; i < 50; i++) {
     if (await check()) return;
     await Bun.sleep(100);
   }
+  const navigation = await navigationLog();
   throw new Error(
-    `timed out waiting: ${what}\nExtension log:\n${workerLog.join("\n") || "(empty)"}`,
+    `timed out waiting: ${what}\nExtension log:\n${workerLog.join("\n") || "(empty)"}\nNavigation:\n${navigation}`,
   );
 }
 
