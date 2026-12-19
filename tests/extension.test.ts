@@ -56,6 +56,15 @@ match = ["127.0.0.1:*/home/*"]
   );
   const data = join(home, "Library/Application Support", dataDir);
   mkdirSync(join(data, "NativeMessagingHosts"), { recursive: true });
+  // The rules send work links to "Profile 2", so it must exist, as a real second
+  // profile would. Without it, the app rightly refuses once Chromium lists profiles.
+  mkdirSync(join(data, "Profile 2"), { recursive: true });
+  writeFileSync(
+    join(data, "Local State"),
+    JSON.stringify({
+      profile: { info_cache: { Default: { name: "Personal" }, "Profile 2": { name: "Work" } } },
+    }),
+  );
   writeFileSync(
     join(data, "NativeMessagingHosts/io.github.kernoeb.turlupin.json"),
     JSON.stringify({
