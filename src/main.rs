@@ -467,11 +467,23 @@ fn open_with(cfg: &Config, url: &str) -> bool {
     run_open(&open_args(&target, resolve(&target).as_deref(), url))
 }
 
+/// A local file, such as an .html file opened from Finder. A default browser gets
+/// these too, and they go to the main browser as they are, with no rules.
+fn is_file(url: &str) -> bool {
+    url.get(..7)
+        .is_some_and(|s| s.eq_ignore_ascii_case("file://"))
+}
+
 fn open(url: &str) {
-    // macOS only sends http and https links to a default browser, but any app can
-    // send other kinds, such as file://, with `open -a Turlupin`.
+    if is_file(url) {
+        let browser = load_config().map_or_else(|_| DEFAULT_BROWSER.to_string(), |c| c.browser);
+        run_open(&["-a".into(), browser, url.into()]);
+        return;
+    }
+    // Any app can send other kinds, such as javascript: or chrome://, with
+    // `open -a Turlupin`. A browser would run them, so they are refused.
     if !is_web(url) {
-        log(&format!("not a web link, ignored: {url}"));
+        log(&format!("not a web or file link, ignored: {url}"));
         return;
     }
     match load_config() {
@@ -1464,5 +1476,14 @@ mod tests {
             profile: "Default",
         };
         assert!(should_move(&cfg, &wrapped, &brave, folders));
+    }
+
+    #[test]
+    fn file_links_are_recognised() {
+        assert!(is_file("file:///Users/me/page.html"));
+        assert!(is_file("FILE:///tmp/x.html"));
+        assert!(!is_file("https://example.com/"));
+        assert!(!is_file("javascript:alert(1)"));
+        assert!(!is_file("file:"));
     }
 }

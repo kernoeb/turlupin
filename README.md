@@ -101,7 +101,7 @@ A rule can also set:
 | `background` | open without bringing the browser to the front |
 | `private`, `new_window` | open in a private or a new window (Chromium browsers only) |
 
-An unknown key is an error, logged in `~/Library/Logs/turlupin.log`. Until you fix it, links open in Brave Browser.
+An unknown key is an error, logged in `~/Library/Logs/turlupin.log`. Until you fix it, links open in Brave Browser. Local files, such as an `.html` file opened from Finder, open in your main browser as they are.
 
 Two commands help, from `/Applications/Turlupin.app/Contents/MacOS/`:
 
