@@ -7,9 +7,9 @@
 <p align="center">Open each link in the right browser profile on macOS.</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/licence-MIT-blue" alt="Licence: MIT">
-  <img src="https://img.shields.io/badge/platform-macOS-lightgrey" alt="Platform: macOS">
-  <img src="https://img.shields.io/badge/Rust-1.100%2B-orange?logo=rust" alt="Rust 1.100 or later">
+  <img src="https://badgen.net/badge/licence/MIT/blue" alt="Licence: MIT">
+  <img src="https://badgen.net/badge/platform/macOS/grey" alt="Platform: macOS">
+  <a href="https://www.rust-lang.org"><img src="https://badgen.net/badge/Rust/1.100%2B/orange?icon=rust" alt="Rust 1.100 or later"></a>
 </p>
 
 Turlupin becomes your default browser and sends each link to a browser profile, based on rules in a small text file. Work links open in your work profile, everything else in your personal one. A lighter alternative to [Finicky](https://github.com/johnste/finicky) for profiles.
