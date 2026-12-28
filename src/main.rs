@@ -191,7 +191,10 @@ fn unwrap_once(url: &str) -> Option<String> {
     let (host, path) = split_host(rest);
     let host = host.to_ascii_lowercase();
     let safe_links = host.ends_with(".safelinks.protection.outlook.com")
-        || (host == "statics.teams.cdn.office.net" && path.contains("/safelinks/"));
+        || (matches!(
+            host.as_str(),
+            "statics.teams.cdn.office.net" | "teams.public.onecdn.static.microsoft"
+        ) && path.contains("/safelinks/"));
     let param = if safe_links {
         "url"
     } else if is_google(&host) && path.starts_with("/url?") {
@@ -1404,6 +1407,9 @@ mod tests {
             format!(
                 "https://statics.teams.cdn.office.net/evergreen-assets/safelinks/1/atp-safelinks.html?url={e}&locale=fr-fr"
             ),
+            format!(
+                "https://teams.public.onecdn.static.microsoft/evergreen-assets/safelinks/2/atp-safelinks.html?url={e}&locale=fr-fr"
+            ),
             format!("https://www.google.com/url?sa=t&q={e}&usg=x"),
             format!("https://www.google.fr/url?url={e}"),
             format!("https://l.facebook.com/l.php?u={e}&h=x"),
@@ -1429,6 +1435,7 @@ mod tests {
         for url in [
             format!("https://evil.example/?url={e}"),
             format!("https://safelinks.protection.outlook.com.evil.example/?url={e}"),
+            format!("https://teams.public.onecdn.static.microsoft/other.html?url={e}"),
             format!("https://www.google.com/search?q={e}"),
             "https://eur01.safelinks.protection.outlook.com/?url=javascript%3Aalert(1)".to_string(),
             "https://eur01.safelinks.protection.outlook.com/?other=1".to_string(),
